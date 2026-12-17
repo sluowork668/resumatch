@@ -1,21 +1,14 @@
-FROM node:20-bullseye
-
-WORKDIR /usr/src/app
-
-# Latex and fonts / dependencies
-RUN apt-get update && apt-get install -y \
-    texlive-latex-base \
-    texlive-latex-recommended \
-    texlive-latex-extra \
-    texlive-fonts-recommended \
-    texlive-fonts-extra \
-    && rm -rf /var/lib/apt/lists/*
-
+FROM node:24-bookworm-slim AS build
+WORKDIR /app
 COPY package*.json ./
-
-RUN npm install
-
+RUN npm ci --ignore-scripts
 COPY . .
-
-EXPOSE 3000
-CMD ["npm", "start"]
+RUN npm run build && npm prune --omit=dev --ignore-scripts
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/dist dist
+COPY core core
+COPY package.json server.ts ./
+USER node
+CMD ["node","server.ts"]

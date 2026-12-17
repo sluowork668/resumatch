@@ -1,55 +1,52 @@
-# ResuMatch
+# ResuMatch V2
 
-Simplify Matching Relevant Experience to Job Applications.
+Tailor a résumé to a specific job, see which requirements have evidence and keep the exact PDF you sent. A local, single-user application for English résumés.
 
-## Authors
+[Watch the 25-second demo](docs/media/demo.mp4) · [Dashboard](docs/media/dashboard.png) · [Mobile editor](docs/media/mobile.png)
 
-Hazem Algendy & Shuwen Luo
+![Role-specific evidence next to the live PDF preview](docs/media/editor.png)
 
-## Page Deployment Link
+## Run locally
 
-http://18.221.43.153:3000 (AWS)
+Use Node.js 24.13+ and npm. From the repository root run
 
-## Class Link
+```sh
+npm ci
+npm run dev
+```
 
-https://northeastern.instructure.com/courses/245751
+Open http://127.0.0.1:3200. The dev command builds the client once and starts the server. Rebuild after UI changes. Use npm start for later runs. First launch needs internet to cache a MongoDB 8.0.12 binary. The managed database persists under .data using WiredTiger. No TeX, API key or Docker setup is needed.
 
-## Design Document
+- Open Orbit Labs in Sample data. Review the missing term, pin a bullet in Content, then export. In History, restore a draft or download the original PDF.
+- Switch to My data, save your name and a career entry with bullets, then create an application. Existing drafts keep separate copies. Refreshing from inventory replaces local content choices. Deleting an application also deletes its saved versions.
+- Set PORT or RESUMATCH_DATA in the shell to change defaults. MONGO_URI selects an existing MongoDB server and the resumatch_v2 database. The example environment file is a reference only.
+- Optional Docker Compose environment — run `docker compose up --build` instead of npm start. It uses its own volume, a private database service and a loopback web port. Configuration validated only. Container execution remains unverified.
 
-https://docs.google.com/document/d/1x_vGD0fviBs3O3k6RxZfKEBqB9shNf6ob_ZQz93m0KI/edit?usp=sharing
+## How it works
 
-## Project Objective
+![From career inventory to saved export](docs/media/architecture.svg)
 
-To build a full-stack web application using Node.js, Express, MongoDB, and Vanilla JS that automatically tailors and formats a professional PDF resume. It allows users to manage a centralized career inventory and uses a custom constraint-solving "Lifeboat Algorithm" to mathematically fit their highest-scored bullets into strict page limits using dynamic LaTeX compilation.
+A React and TypeScript workspace uses the same matching rules as the Express 5 server. Coverage counts distinct recognized job terms found in skills or enabled bullets before page fitting. Unknown requirements can be missed. A missing skill never gets written into the résumé automatically. This heuristic cannot predict ATS decisions.
 
-## Screenshot
+The layout engine renders a real US Letter PDF, then searches for the smallest prefix of low-priority bullets to remove in ranked order. Pins survive trimming. If the document still overflows, export stops. The preview uses PDF.js. Each successful export stores a new snapshot and PDF under a unique ID.
 
-![Project Screenshot](./images/p2-screenshot.png)
+## Verification
 
-## slides
-https://docs.google.com/presentation/d/1FkGssdfWcpyI_6at07nKU7a6Y6zL4JwWYONk2_e8edY/edit?usp=sharing
+```sh
+npm run lint
+npm run build
+npm test
+docker compose config --quiet
+```
 
-## demo video
-https://drive.google.com/file/d/1g5Qp2WZQafikbACMAxpIg-2-QfoN4OpJ/view?usp=sharing
+Tests exercise matching, validation, real PDF output, pinned overflow and an API round trip with a temporary isolated MongoDB instance. The screenshots and video use fictional data.
 
-## Instructions to build
+## Boundaries and roadmap
 
-### Prerequisites
-* **Node.js**
-* **MongoDB**
-* **LaTeX (pdflatex)**
+Local use only. Separate sample and personal collections prevent accidental mixing. Any user with access to the local service can read both. Protect your device and database backups. Do not expose the server publicly. The built-in Helvetica template targets English text. V1 data is not imported automatically.
 
-### Setup Steps
-1. Clone the repository: `git clone <repo-url>`
-2. Navigate to the project folder: `cd resumatch`
-3. Install the dependencies: `npm install`
-4. Create a `.env` file in the root directory and add your database string: 
-   `MONGO_URI=mongodb://localhost:27017/resumatch`
-5. Optionally run the seed script to populate dummy application data: `node seed.js`
-6. Start the server: `npm start`
-7. Open your browser and navigate to `http://localhost:3000`
+Future work includes multilingual fonts, tested container startup, authenticated per-user storage and a benchmark comparing semantic retrieval with keyword matching.
 
-*(If using Docker: simply run `docker compose up --build`)*
+## Credits
 
-## License
-MIT License
+Hazem Algendy and Shuwen Luo created the original Northeastern team project, including the inventory, matching and page-fitting workflow. This V2 extension by Shuwen Luo rebuilds the interface, server and PDF pipeline and adds versioned exports. The original implementation and historical deployment notes are archived in [legacy](legacy/README.md) and are not served by V2. See [LICENSE](LICENSE).

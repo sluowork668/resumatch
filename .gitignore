@@ -1,4 +1,10 @@
-package-lock.json
-node_modules
-pdfs/
+node_modules/
+dist/
+.data/
 .env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+pdfs/

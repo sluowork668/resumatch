@@ -1,26 +1,23 @@
+name: resumatch-v2
 services:
-    app:
-        build: .
-        restart: always
-        ports:
-            - '3000:3000'
-        environment:
-            - PORT=3000
-            - MONGO_URI=mongodb://db:27017/resumatch
-        depends_on:
-            - db
-        volumes:
-            - .:/usr/src/app
-            - /usr/src/app/node_modules
-        command: sh -c "npm install && npm start"
-
-    db:
-        image: mongo:latest
-        restart: always
-        ports:
-            - '27017:27017'
-        volumes:
-            - mongo_data:/data/db
-
+  app:
+    build: .
+    environment:
+      MONGO_URI: mongodb://db:27017
+      CONTAINER: "1"
+    ports:
+      - "127.0.0.1:3200:3200"
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mongo:8.0
+    volumes:
+      - v2data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
 volumes:
-    mongo_data:
+  v2data:
